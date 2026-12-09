@@ -1,0 +1,29 @@
+{
+  "manifest_version": 2,
+  "name": "Classic Light",
+  "version": "1.0",
+  "description": "A light toolbar under a dark tab strip, with a blue line on the selected tab. Made to go with the Firefox Classic Theme stylesheets. Colors based on Adapta Light Foreground by LucaR.",
+  "author": "axelberardino",
+  "homepage_url": "https://github.com/axelberardino/firefox-classic-theme",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "classic-light-theme@axelberardino",
+      "strict_min_version": "109.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  },
+  "theme": {
+    "colors": {
+      "frame": "#222D32",
+      "tab_background_text": "#C1CACE",
+      "tab_line": "#5294E2",
+      "toolbar": "#F5F6F7",
+      "toolbar_bottom_separator": "#DCDFE3",
+      "toolbar_field_text": "#5C616C",
+      "bookmark_text": "#5C616C",
+      "popup_highlight": "#5294E2"
+    }
+  }
+}

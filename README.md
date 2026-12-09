@@ -42,9 +42,46 @@ Lepton [`LEPTON_VERSION`](LEPTON_VERSION).
 
 ## Theme
 
-Use either: https://addons.mozilla.org/en-US/firefox/addon/adapta-light-foreground/
+The installer also offers **Classic Light**, the Firefox theme made for these
+stylesheets: Firefox opens it and asks you to add it. It is kept signed by
+Mozilla in [`themes/classic-light-theme.xpi`](themes/classic-light-theme.xpi),
+since Firefox refuses add-ons that are not. Pass `--no-theme` (`-NoTheme` on
+Windows) to skip it. You can also add it yourself: open `about:addons`, click
+the gear icon, choose "Install Add-on From File" and pick that file.
 
-Or: https://addons.mozilla.org/fr/firefox/addon/arc-darker-theme/
+**Arc Darker Theme** works well too:
+https://addons.mozilla.org/firefox/addon/arc-darker-theme-we/
+
+### Editing Classic Light
+
+[`theme/manifest.json`](theme/manifest.json) is its source. The colors live
+under `theme.colors`, and the available keys are listed in
+[Mozilla's theme reference](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/theme).
+Any key left out keeps Firefox's default color.
+
+To try a change, open `about:debugging#/runtime/this-firefox`, click "Load
+Temporary Add-on" and pick `theme/manifest.json`. It stays loaded until
+Firefox restarts.
+
+To ship a change, raise `version` in `theme/manifest.json` (addons.mozilla.org
+accepts each version once), then:
+
+```sh
+export WEB_EXT_API_KEY=... WEB_EXT_API_SECRET=...   # from https://addons.mozilla.org/developers/addon/api/key/
+./scripts/build-theme.sh --sign
+```
+
+This has Mozilla sign the new version for self distribution, without
+publishing it, and replaces `themes/classic-light-theme.xpi`. Commit that
+file. Without `--sign`, the script only writes
+`dist/classic-light-<version>.zip`, the file to upload on the
+[Developer Hub](https://addons.mozilla.org/developers/addon/submit/distribution)
+to publish the theme on addons.mozilla.org.
+
+Classic Light's colors come from Adapta Light Foreground by LucaR, so it is
+shared under the same
+[Creative Commons Attribution-ShareAlike 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+license. Pick that license when publishing it.
 
 ## Install
 

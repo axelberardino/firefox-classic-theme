@@ -10,6 +10,8 @@ set -euo pipefail
 REPO="${CLASSIC_THEME_REPO:-axelberardino/firefox-classic-theme}"
 BRANCH="${CLASSIC_THEME_BRANCH:-main}"
 ORIGINAL_SUFFIX="before-classic-theme"
+THEME_ID="classic-light-theme@axelberardino"
+THEME_FILE="classic-light-theme.xpi"
 USER_JS_MARKER="// Written by Firefox Classic Theme (https://github.com/${REPO})"
 OVERRIDE_FILES=(userChrome-overrides.css userContent-overrides.css)
 
@@ -49,6 +51,7 @@ Options:
   -a, --all           Install into every profile found
   -l, --list          List the profiles found and exit
   -u, --uninstall     Remove the theme and bring back what was there before
+      --no-theme      Do not offer the Classic Light Firefox theme
   -h, --help          Show this help
 
 Your own tweaks survive updates when you put them in these files:
@@ -208,6 +211,53 @@ install_profile() {
   fi
 }
 
+# Prints the version field of a theme's manifest.json, read from the .xpi.
+# Prints nothing when it cannot be read. The `|| true` matters: under
+# `set -e -o pipefail` a failing pipeline would end the whole script.
+xpi_version() {
+  { unzip -p "$1" manifest.json 2>/dev/null || true; } |
+    sed -n 's/.*"version" *: *"\([^"]*\)".*/\1/p' | head -n 1
+}
+
+# Prints the version of the Classic Light theme installed in a profile, or
+# nothing when it is not installed. extensions.json is one line of JSON where
+# each add-on starts with its id, then its syncGUID, then its version. grep
+# exits with an error when the theme is absent, hence the `|| true`, or
+# `set -e -o pipefail` would end the whole script.
+installed_theme_version() {
+  [ -f "$1/extensions.json" ] || return 0
+  { grep -o "\"id\":\"${THEME_ID}\",\"syncGUID\":\"[^\"]*\",\"version\":\"[^\"]*\"" "$1/extensions.json" || true; } |
+    sed 's/.*"version":"\([^"]*\)"/\1/' | head -n 1
+}
+
+# Opens the signed Classic Light theme in Firefox, which asks the user to add
+# it and switches to it. Firefox only keeps add-ons signed by Mozilla, so a
+# theme dropped into the profile folder would stay disabled, and an unsigned
+# one would be ignored. The file is copied into the profile first, because
+# the download folder of a curl | bash install is gone once this script ends,
+# possibly before Firefox reads the file.
+offer_theme() {
+  local profile="$1" xpi="${SOURCE_DIR}/themes/${THEME_FILE}" version installed copy
+  [ -f "${xpi}" ] || return 0
+  version="$(xpi_version "${xpi}")"
+  installed="$(installed_theme_version "${profile}")"
+  if [ -n "${version}" ] && [ "${installed}" = "${version}" ]; then
+    echo "    Classic Light theme ${version} is already installed"
+    return
+  fi
+  copy="${profile}/${THEME_FILE}"
+  cp "${xpi}" "${copy}"
+  if [ "$(uname)" = "Darwin" ] && open -Ra Firefox 2>/dev/null; then
+    open -a Firefox "${copy}"
+  elif command -v firefox >/dev/null; then
+    nohup firefox "${copy}" >/dev/null 2>&1 &
+  else
+    echo "    to add the Classic Light theme, open this file in Firefox: ${copy}"
+    return
+  fi
+  info "Firefox opens the Classic Light theme. Click Add to install and use it."
+}
+
 uninstall_profile() {
   local profile="$1"
   [ -d "${profile}" ] || die "profile folder not found: ${profile}"
@@ -231,7 +281,7 @@ uninstall_profile() {
 }
 
 main() {
-  local mode="install" target="default" profiles=() profile line
+  local mode="install" target="default" profiles=() profile line theme=1
 
   while [ $# -gt 0 ]; do
     case "$1" in
@@ -243,6 +293,7 @@ main() {
       -a | --all) target="all" ;;
       -l | --list) mode="list" ;;
       -u | --uninstall) mode="uninstall" ;;
+      --no-theme) theme=0 ;;
       -h | --help)
         usage
         exit 0
@@ -273,6 +324,12 @@ main() {
 
   warn_if_firefox_running
   info "Done. Restart Firefox to apply."
+
+  # Firefox opens its default profile, so only offer the theme when that is
+  # the one being installed into.
+  if [ "${mode}" = "install" ] && [ "${theme}" = 1 ] && [ "${target}" = "default" ]; then
+    offer_theme "${profiles[0]}"
+  fi
 }
 
 main "$@"

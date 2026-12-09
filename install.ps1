@@ -10,6 +10,7 @@ param(
   [switch]$All,
   [switch]$List,
   [switch]$Uninstall,
+  [switch]$NoTheme,
   [switch]$Help
 )
 
@@ -18,6 +19,8 @@ $ErrorActionPreference = 'Stop'
 $Repo = if ($env:CLASSIC_THEME_REPO) { $env:CLASSIC_THEME_REPO } else { 'axelberardino/firefox-classic-theme' }
 $Branch = if ($env:CLASSIC_THEME_BRANCH) { $env:CLASSIC_THEME_BRANCH } else { 'main' }
 $OriginalSuffix = 'before-classic-theme'
+$ThemeId = 'classic-light-theme@axelberardino'
+$ThemeFile = 'classic-light-theme.xpi'
 $UserJsMarker = "// Written by Firefox Classic Theme (https://github.com/$Repo)"
 $OverrideFiles = @('userChrome-overrides.css', 'userContent-overrides.css')
 
@@ -43,6 +46,7 @@ Options:
   -All             Install into every profile found
   -List            List the profiles found and exit
   -Uninstall       Remove the theme and bring back what was there before
+  -NoTheme         Do not offer the Classic Light Firefox theme
   -Help            Show this help
 
 Your own tweaks survive updates when you put them in these files:
@@ -202,6 +206,40 @@ function Uninstall-Profile($ProfileDir) {
   }
 }
 
+# Opens the signed Classic Light theme in Firefox, which asks the user to add
+# it and switches to it. Firefox only keeps add-ons signed by Mozilla, so a
+# theme dropped into the profile folder would stay disabled. The file is
+# copied into the profile first, because the download folder is deleted when
+# this script ends, possibly before Firefox reads the file.
+function Open-Theme($ProfileDir, $Source) {
+  $xpi = Join-Path $Source "themes\$ThemeFile"
+  if (-not (Test-Path -LiteralPath $xpi)) { return }
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  $zip = [System.IO.Compression.ZipFile]::OpenRead($xpi)
+  try {
+    $reader = New-Object System.IO.StreamReader(($zip.GetEntry('manifest.json')).Open())
+    $version = ($reader.ReadToEnd() | ConvertFrom-Json).version
+    $reader.Close()
+  } finally { $zip.Dispose() }
+  $extensions = Join-Path $ProfileDir 'extensions.json'
+  if (Test-Path -LiteralPath $extensions) {
+    $installed = (Get-Content -LiteralPath $extensions -Raw | ConvertFrom-Json).addons |
+      Where-Object { $_.id -eq $ThemeId } | Select-Object -First 1
+    if ($installed -and $installed.version -eq $version) {
+      Write-Note "Classic Light theme $version is already installed"
+      return
+    }
+  }
+  $copy = Join-Path $ProfileDir $ThemeFile
+  Copy-Item -LiteralPath $xpi -Destination $copy -Force
+  try {
+    Start-Process -FilePath 'firefox' -ArgumentList "`"$copy`""
+    Write-Info 'Firefox opens the Classic Light theme. Click Add to install and use it.'
+  } catch {
+    Write-Note "to add the Classic Light theme, open this file in Firefox: $copy"
+  }
+}
+
 if ($Help) { Show-Usage; return }
 if ($List) { Get-AllProfiles; return }
 
@@ -218,6 +256,9 @@ try {
   } else {
     $source = Get-Source
     foreach ($p in $profiles) { Install-Profile $p $source }
+    # Firefox opens its default profile, so only offer the theme when that
+    # is the one being installed into.
+    if (-not $NoTheme -and -not $ProfileDir -and -not $All) { Open-Theme $profiles[0] $source }
   }
 } finally {
   if ($script:TempDir) { Remove-Item -LiteralPath $script:TempDir -Recurse -Force -ErrorAction SilentlyContinue }
