@@ -1,0 +1,28 @@
+/* Firefox Classic Theme tweaks for Firefox's own pages (Settings, Add-ons and
+ * other about: pages).
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Firefox 162 locks the Nova design on, which turns buttons, drop-downs and
+ * search fields into pills. These are the Proton corner tokens, with buttons
+ * and fields at 4px like the browser window. The block is limited to about:
+ * and chrome: pages, since websites can use the same variable names. */
+@-moz-document url-prefix("about:"), url-prefix("chrome:") {
+  :root {
+    --border-radius-xsmall: 2px !important;
+    --border-radius-small: 4px !important;
+    --border-radius-medium: 8px !important;
+    --border-radius-xlarge: var(--border-radius-medium) !important;
+    --button-border-radius: var(--border-radius-small) !important;
+    --input-border-radius: var(--border-radius-small) !important;
+    --input-search-border-radius: var(--input-border-radius) !important;
+    --link-border-radius-focus: var(--border-radius-small) !important;
+    --popup-border-radius: var(--border-radius-medium) !important;
+    --panel-menuitem-border-radius: var(--border-radius-small) !important;
+    --badge-border-radius: var(--border-radius-small) !important;
+    --page-nav-button-border-radius: var(--button-border-radius) !important;
+    --page-nav-button-border-radius-focused: var(--border-radius-small) !important;
+  }
+}

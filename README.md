@@ -5,7 +5,9 @@ A Firefox look that stays close to the classic Photon design, built on
 [@black7375](https://github.com/black7375).
 
 This project bundles the **Lepton Photon-Style** release unchanged, plus a
-small set of fixes for the new look Firefox 157 introduced:
+small set of fixes for the new looks Firefox 157 and Firefox 162 introduced.
+
+Firefox 157:
 
 - The URL bar and search bar keep slightly rounded corners instead of
   turning into pills.
@@ -14,9 +16,29 @@ small set of fixes for the new look Firefox 157 introduced:
   grey one.
 - The tab close button is square.
 
-All the fixes live in [`chrome/classic.css`](chrome/classic.css). Everything
-else under `chrome/css`, `chrome/icons` and `user.js` comes from Lepton
-[`LEPTON_VERSION`](LEPTON_VERSION).
+Firefox 162 locks the new "Nova" design on (`browser.nova.enabled` can no
+longer be turned off from `about:config` or `user.js`). The theme undoes it:
+
+- The Proton icons are back. Firefox still ships them inside each icon file,
+  so `chrome/icons/proton/` holds copies that always draw the Proton version.
+- Buttons, drop-downs, search fields, menus and the address bar results are
+  square again instead of pill shaped or heavily rounded, in the browser
+  window and in Firefox's own pages (Settings, Add-ons).
+- The URL bar, the search bar and the find bar (Ctrl+F and Quick Find) are
+  back to their Proton height.
+
+The fixes live in [`chrome/classic.css`](chrome/classic.css) and
+[`chrome/classic-content.css`](chrome/classic-content.css). The icon
+rules in `chrome/proton-icons-*.css` and the icons in `chrome/icons/proton/`
+are generated from the installed Firefox. After a Firefox update, regenerate
+them and commit the result:
+
+```sh
+./scripts/build-proton-icons.py /Applications/Firefox.app
+```
+
+Everything else under `chrome/css`, `chrome/icons` and `user.js` comes from
+Lepton [`LEPTON_VERSION`](LEPTON_VERSION).
 
 ## Theme
 

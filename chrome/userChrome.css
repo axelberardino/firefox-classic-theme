@@ -1,9 +1,21 @@
+/** Cascade order *************************************************************/
+/* Among !important rules of these files, Firefox lets the layer listed last
+   win, whatever the selector. So your overrides win over everything, the theme
+   tweaks win over Lepton, and Lepton's own icons win over the Proton copies of
+   Firefox's icons. */
+@layer proton-firefox, lepton, classic, overrides;
+
 /** Lepton Photon-Style (Chrome) **********************************************/
-@import url("css/leptonChrome.css");
+@import url("css/leptonChrome.css") layer(lepton);
+/* Same layer and later, so each copy of a Lepton icon rule wins its tie. */
+@import url("proton-icons-lepton.css") layer(lepton);
+
+/** Proton icons for Firefox's own rules, since Nova is locked on ************/
+@import url("proton-icons-firefox.css") layer(proton-firefox);
 
 /** Firefox Classic Theme tweaks **********************************************/
-@import url("classic.css");
+@import url("classic.css") layer(classic);
 
 /** Your own styles: put them in userChrome-overrides.css, the installer keeps
     that file across updates. A missing file is simply ignored. ***************/
-@import url("userChrome-overrides.css");
+@import url("userChrome-overrides.css") layer(overrides);

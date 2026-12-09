@@ -38,3 +38,126 @@
 .tab-close-button {
   border-radius: 0 !important;
 }
+
+/** Undo Firefox 162 Nova ****************************************************/
+/* Firefox 162 locks browser.nova.enabled to true. Every value below is the
+ * one Firefox still ships for Proton, read from its own stylesheets, unless a
+ * comment says otherwise. Icons are handled by proton-icons-*.css. */
+
+/* Corner radius tokens. Nova doubles them and turns buttons, search fields
+ * and popups into pills. */
+:root {
+  --border-radius-xsmall: 2px !important;
+  --border-radius-small: 4px !important;
+  --border-radius-medium: 8px !important;
+  /* Proton has no xlarge step. Nova uses it for pills, so cap it. */
+  --border-radius-xlarge: var(--border-radius-medium) !important;
+  /* Square-ish selectors: Proton used 8px here, the classic look used 4px. */
+  --button-border-radius: var(--border-radius-small) !important;
+  --input-border-radius: var(--border-radius-small) !important;
+  --input-search-border-radius: var(--input-border-radius) !important;
+  --link-border-radius-focus: var(--border-radius-small) !important;
+  --popup-border-radius: var(--border-radius-medium) !important;
+  --panel-menuitem-border-radius: var(--border-radius-small) !important;
+  --badge-border-radius: var(--border-radius-small) !important;
+  --page-nav-button-border-radius: var(--button-border-radius) !important;
+  --page-nav-button-border-radius-focused: var(--border-radius-small) !important;
+}
+
+/* Nova rounds compact menus from the icon size, giving pill shaped rows. */
+:root[uidensity="compact"] {
+  --panel-menuitem-border-radius: var(--border-radius-small) !important;
+}
+
+/* Sizes and spacing tokens */
+:root {
+  --icon-size-xsmall: 12px !important;
+  --icon-size-small: 16px !important;
+  --icon-size-large: 24px !important;
+  --icon-size-xlarge: 32px !important;
+  --info-bar-margin: 4px !important;
+  --toolbar-padding-inline: 8px !important;
+  --button-border-width-split: var(--border-width) !important;
+  --button-gap-split: var(--space-xxsmall) !important;
+  --button-padding-inline-small: var(--button-padding-inline) !important;
+  --tab-margin-block: 4px !important;
+  --panel-list-padding-block: var(--panel-padding-block) !important;
+}
+
+/* URL bar and search bar height. Nova pads the inside of the field with 4px
+ * instead of 1px and makes compact mode 2px taller. */
+:root {
+  /* Firefox writes this as round(up, 1px, env(hairline)), but env(hairline)
+     only works in Firefox's own stylesheets. */
+  --urlbar-input-container-padding: 1px !important;
+  --urlbar-basic-component-size: calc(var(--urlbar-height) - 2 * (var(--urlbar-input-container-border-width) + var(--urlbar-input-container-padding))) !important;
+  --urlbar-icon-padding: calc((var(--urlbar-height) - 2px /* border */ - 2px /* padding */ - 16px /* icon */) / 2) !important;
+  --urlbar-component-gap: 0px !important;
+}
+:root[uidensity="compact"] {
+  --urlbar-height: max(26px, 1.4em) !important;
+}
+
+/* Proton keeps a transparent border on the field, so the text line must
+ * leave room for it or the field grows by 2px. */
+.urlbar-input-container {
+  border: var(--urlbar-input-container-border-width) solid transparent !important;
+}
+.urlbar-input {
+  line-height: calc(var(--urlbar-height) - 2 * var(--urlbar-input-container-border-width)) !important;
+}
+#searchbar {
+  padding-inline-end: 0 !important;
+}
+
+/* Address bar results: square rows instead of rounded cards. Nova rounds each
+ * row like the whole popup. */
+:root {
+  --urlbarview-row-border-radius: var(--border-radius-xsmall) !important;
+  --urlbarview-rich-search-suggestion-icon-border-radius: var(--border-radius-xsmall) !important;
+}
+
+/* Find in page bar (Ctrl+F and Quick Find). Nova makes the field 28px tall
+ * with pill corners and the bar 4px taller. */
+findbar {
+  --findbar-container-height: 28px !important;
+}
+.findbar-textbox {
+  border-radius: var(--border-radius-small) !important;
+  border: 1px solid var(--input-border-color) !important;
+  min-height: auto !important;
+  padding: 2px 5px !important;
+}
+.findbar-textbox:focus {
+  border-color: transparent !important;
+}
+.findbar-find-previous,
+.findbar-find-next {
+  border-radius: var(--border-radius-small) !important;
+  padding: 4px 7px !important;
+}
+.close-icon.findbar-closebutton {
+  border-radius: var(--border-radius-small) !important;
+  width: 24px !important;
+}
+
+/* Nova draws a ring around the AI window toggle in the toolbar. */
+#ai-window-toggle > .toolbarbutton-badge-stack::before {
+  display: none !important;
+}
+
+/* "Open All in Tabs" at the bottom of bookmark folders. Lepton draws its icon
+ * as a background and, on macOS, sets the item's start padding to 0. It relied
+ * on Firefox's label leaving room for the icon, which Firefox 162 no longer
+ * does, so the text ran over the icon. This lines the text up with the
+ * bookmarks above: icon start + 16px icon + 6px gap. */
+.openintabs-menuitem {
+  padding-inline-start: calc(var(--context-menu-background-padding, 3px) + 16px + 6px) !important;
+}
+
+/* Tab hover preview. Nova rounds it with the 16px large radius and pads the
+ * thumbnail inside the card. Proton has no padding there. */
+#tab-preview-panel {
+  --panel-border-radius: var(--border-radius-small) !important;
+  --panel-padding: 0 !important;
+}
