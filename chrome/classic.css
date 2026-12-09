@@ -94,8 +94,20 @@
   --urlbar-icon-padding: calc((var(--urlbar-height) - 2px /* border */ - 2px /* padding */ - 16px /* icon */) / 2) !important;
   --urlbar-component-gap: 0px !important;
 }
+/* Both bars are shorter than Proton's (32px, and 26px in compact mode) while
+ * the toolbar keeps its height, so they sit with a clear gap below the tabs.
+ * The toolbar otherwise sizes itself from the bars and the gap would not grow. */
+:root:not([uidensity]) {
+  --urlbar-height: max(28px, 1.4em) !important;
+}
 :root[uidensity="compact"] {
-  --urlbar-height: max(26px, 1.4em) !important;
+  --urlbar-height: max(24px, 1.4em) !important;
+}
+:root:not([uidensity]) #nav-bar {
+  min-height: 36px !important;
+}
+:root[uidensity="compact"] #nav-bar {
+  min-height: 32px !important;
 }
 
 /* Proton keeps a transparent border on the field, so the text line must
