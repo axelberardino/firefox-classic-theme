@@ -161,3 +161,11 @@ findbar {
   --panel-border-radius: var(--border-radius-small) !important;
   --panel-padding: 0 !important;
 }
+
+/* Hovered tabs keep their background. The line on top already shows the
+ * hover, and Firefox would also fade in a tint of the text color and an
+ * outline when an add-on theme is active. */
+.tabbrowser-tab:hover > .tab-stack > .tab-background:not([selected], [multiselected]) {
+  background-color: transparent !important;
+  outline-color: transparent !important;
+}
